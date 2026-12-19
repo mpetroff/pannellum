@@ -2803,17 +2803,17 @@ this.setPitchBounds = function(bounds) {
  * Returns the yaw of the center of the view.
  * @memberof Viewer
  * @instance
- * @returns {number} Yaw in degrees
+ * @returns {number} Yaw in degrees [-180, 180]
  */
 this.getYaw = function() {
-    return (config.yaw + 540) % 360 - 180;
+    return ((config.yaw + 180) % 360 + 360) % 360 - 180;
 };
 
 /**
  * Sets the yaw of the center of the view.
  * @memberof Viewer
  * @instance
- * @param {number} yaw - Yaw in degrees [-180, 180]
+ * @param {number} yaw - Yaw in degrees
  * @param {boolean|number} [animated=1000] - Animation duration in milliseconds or false for no animation
  * @param {function} [callback] - Function to call when animation finishes
  * @param {object} [callbackArgs] - Arguments to pass to callback function
@@ -2827,7 +2827,7 @@ this.setYaw = function(yaw, animated, callback, callbackArgs) {
         return this;
     }
     animated = animated == undefined ? 1000: Number(animated);
-    yaw = ((yaw + 180) % 360) - 180; // Keep in bounds
+    yaw = ((yaw + 180) % 360 + 360) % 360 - 180; // Keep in [-180, 180] bounds
     if (animated) {
         // Animate in shortest direction
         if (config.yaw - yaw > 180)
