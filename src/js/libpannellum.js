@@ -25,15 +25,17 @@ window.libpannellum = (function(window, document, undefined) {
 
 'use strict';
 
-// if trustedTypes are supported, then the worker will be registered under
-// a policy called 'pannellum'.
+// If `trustedTypes` is supported, then the worker will be registered under
+// a policy called `pannellum`.
 var trustedTypesPolicy;
 function createWorkerUrl(url) {
-    if (!window.trustedTypes) return url;
+    if (!window.trustedTypes)
+        return url;
     if (!trustedTypesPolicy) {
         trustedTypesPolicy = window.trustedTypes.createPolicy('pannellum', {
             createScriptURL: function(url) {
-                if (url.slice(0, 5) !== 'blob:') throw new Error('only Blob URLs are allowed');
+                if (url.slice(0, 5) !== 'blob:')
+                    throw new Error('only Blob URLs are allowed');
                 return url;
             }
         });
@@ -1611,8 +1613,8 @@ function Renderer(container, context) {
         try {
             worker = new Worker(createWorkerUrl(workerUrl));
         } catch (e) {
-            // this can happen when using a CSP or Trusted Types. In this case,
-            // we will fallback to the main thread.
+            // This can happen when using a CSP or Trusted Types. In this case,
+            // we will fall back to the main thread.
             console.warn('Creating the WebWorker was blocked, falling back to main thread.', e);
         }
     }

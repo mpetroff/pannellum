@@ -552,4 +552,4 @@ these IDs are specific to each scene.
 
 Pannellum supports [Trusted Types](https://developer.mozilla.org/docs/Web/API/Trusted_Types_API).
 Since it uses a WebWorker, you'll need to add `"pannellum"` as a trusted policy name.
-This policy is only used to create the WebWorker, it's never used for HTML sanitisation.
+This policy is only used to create the WebWorker; it's never used for HTML sanitization.
