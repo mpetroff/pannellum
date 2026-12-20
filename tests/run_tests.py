@@ -197,7 +197,81 @@ class PannellumTester(object):
         )
         print("PASS: hot spot dragging")
 
+        # Check that the renderer restores its own WebGL bindings
+        self.check_renderer_bindings()
+        print("PASS: renderer bindings")
+
         self.httpd.server_close()
+
+    def check_renderer_bindings(self):
+        """Check that the renderer restores its own WebGL bindings.
+        """
+        results = self.browser.execute_script(
+            """
+            return (function() {
+                function makeSource() {
+                    var canvas = document.createElement('canvas');
+                    canvas.width = canvas.height = 128;
+                    var ctx = canvas.getContext('2d');
+                    ctx.fillStyle = 'rgb(60, 120, 180)';
+                    ctx.fillRect(0, 0, 128, 128);
+                    return canvas;
+                }
+                function testBindings(type) {
+                    var element = document.createElement('div');
+                    element.style.width = element.style.height = '128px';
+                    document.body.appendChild(element);
+                    var renderer = libpannellum.renderer(element);
+                    var source = makeSource();
+                    renderer.init(type === 'cubemap' ?
+                        [source, source, source, source, source, source] : source,
+                        type, 2 * Math.PI, Math.PI, 0, function() {}, {});
+                    try {
+                        var gl = renderer.getCanvas().getContext('experimental-webgl');
+                        function pixel() {
+                            var rgba = new Uint8Array(4);
+                            gl.readPixels(64, 64, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, rgba);
+                            return rgba.join();
+                        }
+                        function unbind() {
+                            gl.useProgram(null);
+                            gl.activeTexture(gl.TEXTURE1);
+                            gl.bindTexture(gl.TEXTURE_2D, null);
+                            gl.bindTexture(gl.TEXTURE_CUBE_MAP, null);
+                            gl.bindBuffer(gl.ARRAY_BUFFER, null);
+                            gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, null);
+                            for (var i = 0; i < gl.getParameter(gl.MAX_VERTEX_ATTRIBS); i++)
+                                gl.disableVertexAttribArray(i);
+                        }
+                        renderer.render(0, 0, Math.PI / 2);
+                        var expected = pixel();
+                        unbind();
+                        renderer.render(0, 0, Math.PI / 2);
+                        if (pixel() !== expected)
+                            return type + ': panorama changed after foreign GL bindings';
+                        if (gl.getError() !== 0)
+                            return type + ': invalid GL state';
+                        renderer.render(0, 0, Math.PI / 2, {hook: function(data) { unbind(); }});
+                        if (pixel() !== expected)
+                            return type + ': render hook bindings leaked into panorama';
+                        if (gl.getError() !== 0)
+                            return type + ': hook left invalid GL state';
+                        unbind();
+                        renderer.resize();
+                        if (gl.getError() !== 0)
+                            return type + ': resize used another GL program';
+                        return 'PASS';
+                    } finally {
+                        renderer.destroy();
+                        element.remove();
+                    }
+                }
+                return [testBindings('equirectangular'), testBindings('cubemap')];
+            })();
+            """
+        )
+        for result in results:
+            assert result == "PASS", result
 
     def get_browser(self, name=None):
         """Return a browser if it hasn't been initialized yet.
