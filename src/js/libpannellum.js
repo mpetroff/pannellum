@@ -744,11 +744,13 @@ function Renderer(container, context) {
         canvas.width = canvas.clientWidth * pixelRatio;
         canvas.height = canvas.clientHeight * pixelRatio;
         if (gl) {
+            if (!program)
+                return;
             if (gl.getError() == 1286)
                 handleWebGLError1286();
             gl.viewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight);
-            if (program) gl.useProgram(program);
             if (imageType != 'multires') {
+                gl.useProgram(program);
                 gl.uniform1f(program.aspectRatio, canvas.clientWidth / canvas.clientHeight);
             } else if (image.shtHash) {
                 gl.useProgram(previewProgram);
