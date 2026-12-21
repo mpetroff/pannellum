@@ -35,6 +35,16 @@ class PannellumServer(SimpleHTTPRequestHandler):
     """Here we subclass SimpleHTTPServer to capture error messages.
     """
 
+    def do_GET(self):
+        if self.path == '/favicon.ico':
+            self.send_response(200)
+            self.send_header('Content-Type', 'image/x-icon')
+            self.send_header('Content-Length', 0)
+            self.end_headers()
+            return
+
+        return super().do_GET()
+
     def log_message(self, format, *args):
         """
         Log to standard error with a date time string,
@@ -221,6 +231,8 @@ class PannellumTester(object):
                 options = webdriver.ChromeOptions()
                 options.add_argument("headless")
                 options.add_argument("no-sandbox")
+                # Recent Chrome no longer falls back to software WebGL
+                options.add_argument("enable-unsafe-swiftshader")
                 options.add_argument("window-size=800x600")
                 self.browser = webdriver.Chrome(
                     service=service, options=options
