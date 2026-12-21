@@ -231,6 +231,8 @@ class PannellumTester(object):
                 options = webdriver.ChromeOptions()
                 options.add_argument("headless")
                 options.add_argument("no-sandbox")
+                # Recent Chrome no longer falls back to software WebGL
+                options.add_argument("enable-unsafe-swiftshader")
                 options.add_argument("window-size=800x600")
                 self.browser = webdriver.Chrome(
                     service=service, options=options
