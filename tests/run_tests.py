@@ -35,6 +35,16 @@ class PannellumServer(SimpleHTTPRequestHandler):
     """Here we subclass SimpleHTTPServer to capture error messages.
     """
 
+    def do_GET(self):
+        if self.path == '/favicon.ico':
+            self.send_response(200)
+            self.send_header('Content-Type', 'image/x-icon')
+            self.send_header('Content-Length', 0)
+            self.end_headers()
+            return
+
+        return super().do_GET()
+
     def log_message(self, format, *args):
         """
         Log to standard error with a date time string,
